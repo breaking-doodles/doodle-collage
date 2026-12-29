@@ -256,17 +256,6 @@
   margin-top: 0;
 }
 
-.empty-wall::before {
-  content: "";
-  position: absolute;
-  top: 11cqw;
-  left: 23cqw;
-  width: min(10cqw, 81px);
-  aspect-ratio: 1;
-  background: url(../assets/raster/starburst-rough.webp) center / contain no-repeat;
-  pointer-events: none;
-}
-
 .papers {
   position: absolute;
   width: 38%;
