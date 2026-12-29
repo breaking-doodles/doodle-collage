@@ -22,19 +22,27 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo/favicon.svg">
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/fonts.css">
+  <link rel="stylesheet" href="styles/kit.css">
   <link rel="stylesheet" href="styles/tool.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">跳到主要內容</a>
+
   <div class="page-shell">
-    <header class="tool-header">
+    <header class="kit-header">
       <img src="assets/logo/logo-mark.svg" alt="" width="48" height="46">
       <img src="assets/logo/wordmark-zh.svg" alt="亂入中" width="104" height="38">
-      <h1>塗鴉大拼貼</h1>
-      <a class="back" href="/doodle-portal/">回入口網站</a>
+      <img class="header-arrow" src="assets/shapes/arrow-long.svg" alt="" width="150" height="16">
+      <a class="kit-back" href="/doodle-portal/">回入口網站</a>
     </header>
 
-    <main class="tool">
-      <form id="poster-form" class="panel" novalidate>
+    <main id="main-content" class="workspace">
+      <div class="intro">
+        <h1 class="kit-title">塗鴉大拼貼</h1>
+        <p class="kit-lead">把展場整包塗鴉在本機拼成大海報。</p>
+      </div>
+
+      <form id="poster-form" class="kit-panel controls" novalidate>
         <div class="dropzone" id="dropzone">
           <input
             id="file-input"
@@ -44,56 +52,207 @@
             accept=".zip,application/zip,image/png,.png"
             multiple
           >
-          <button type="button" id="pick-files" class="pick-btn">選擇 ZIP 或多張 PNG</button>
-          <p class="drop-hint">拖放整場下載的 ZIP 或多張 PNG，全程在本機處理、不上傳。</p>
-        </div>
-
-        <div class="progress-box" id="progress-box" hidden>
-          <div class="progress-row">
-            <span id="progress-text" role="status">正在讀取塗鴉…</span>
-            <button type="button" id="cancel-load" class="cancel-btn">取消</button>
+          <div class="section-head">
+            <span class="kit-label">匯入檔案</span>
+            <span class="local-note">本機處理、不上傳</span>
           </div>
-          <progress id="progress-bar" aria-labelledby="progress-text" max="1" value="0"></progress>
+          <button type="button" id="pick-files" class="kit-button pick-btn">
+            <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 16V4"/>
+              <path d="m7 9 5-5 5 5"/>
+              <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+            </svg>
+            <span>選擇 ZIP 或多張 PNG</span>
+          </button>
         </div>
 
-        <p class="status" id="load-status" role="status"></p>
-        <p class="error" id="error" role="alert"></p>
-
-        <fieldset>
-          <legend>海報尺寸</legend>
+        <fieldset class="control-group">
+          <legend class="kit-label">海報尺寸</legend>
           <div class="choice-grid size-choices" id="size-choices"></div>
         </fieldset>
 
-        <fieldset>
-          <legend>底色</legend>
+        <fieldset class="control-group">
+          <legend class="kit-label">底色</legend>
           <div class="choice-grid theme-choices" id="theme-choices"></div>
         </fieldset>
 
         <div class="field">
-          <label for="title">標題</label>
-          <input id="title" type="text" value="一群塗鴉正在接管展場" autocomplete="off">
+          <label class="kit-label" for="title">標題</label>
+          <input id="title" class="kit-input" type="text" value="一群塗鴉正在接管展場" autocomplete="off">
         </div>
 
         <div class="field">
-          <label for="subtitle">副標</label>
-          <input id="subtitle" type="text" placeholder="載入後自動填入「共 N 張塗鴉」" autocomplete="off">
-        </div>
-
-        <div class="actions">
-          <button type="button" id="shuffle" class="secondary-btn" disabled>重新排列</button>
-          <button type="submit" id="download" class="download" disabled>下載原尺寸 PNG</button>
+          <label class="kit-label" for="subtitle">副標</label>
+          <input id="subtitle" class="kit-input" type="text" placeholder="載入後自動填入「共 N 張塗鴉」" autocomplete="off">
         </div>
       </form>
 
-      <section class="preview" id="preview-drop" aria-label="海報預覽">
-        <div class="canvas-stage">
-          <canvas id="preview-canvas" width="849" height="1200" role="img" aria-label="海報預覽"></canvas>
+      <section class="kit-stage wall" id="preview-drop" aria-label="海報策展牆">
+        <div class="wall-feedback">
+          <div class="progress-box" id="progress-box" hidden>
+            <div class="progress-row">
+              <span id="progress-text" role="status">正在讀取塗鴉…</span>
+              <button type="button" id="cancel-load" class="kit-button cancel-btn">
+                <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M18 6 6 18M6 6l12 12"/>
+                </svg>
+                <span>取消</span>
+              </button>
+            </div>
+            <progress id="progress-bar" aria-labelledby="progress-text" max="1" value="0"></progress>
+          </div>
+
+          <p class="wall-error" id="error" role="alert"></p>
+          <p class="wall-status" id="load-status" role="status"></p>
         </div>
-        <p class="preview-meta" id="preview-meta"></p>
+
+        <div class="empty-wall" id="empty-wall">
+          <!-- 散落紙片與幾何線稿只作空牆視覺示意，刻意避開中央拖放區 -->
+          <svg class="empty-art" viewBox="0 0 960 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <!-- 左上裁切紙片 -->
+            <g transform="translate(-26 24) rotate(-8)">
+              <rect x="6" y="6" width="184" height="132" rx="10" fill="#193938" opacity=".15"/>
+              <rect width="184" height="132" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
+              <path d="M36 78c16-32 36-32 46-4s28 24 44-8c10-20 24-18 32-2" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="144" cy="36" r="6" fill="none" stroke="#e35097" stroke-width="2.2"/>
+            </g>
+
+            <!-- 左中斜向紙片 -->
+            <g transform="translate(-14 268) rotate(6)">
+              <rect x="6" y="6" width="154" height="114" rx="10" fill="#193938" opacity=".15"/>
+              <rect width="154" height="114" rx="10" fill="#f6f8f7" stroke="#414141" stroke-width="2"/>
+              <path d="M34 80 56 36l22 36 18-24 20 32" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M108 30h14M115 23v14" fill="none" stroke="#147f83" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- 左下裁切紙片 -->
+            <g transform="translate(18 516) rotate(-5)">
+              <rect x="6" y="6" width="192" height="136" rx="10" fill="#193938" opacity=".15"/>
+              <rect width="192" height="136" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
+              <circle cx="76" cy="68" r="28" fill="none" stroke="#414141" stroke-width="2.2" stroke-dasharray="6 6"/>
+              <path d="M114 48c20 0 34 14 34 32s-16 26-30 16" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- 右上裁切紙片 -->
+            <g transform="translate(788 18) rotate(7)">
+              <rect x="6" y="6" width="188" height="134" rx="10" fill="#193938" opacity=".15"/>
+              <rect width="188" height="134" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
+              <path d="M30 44h68M30 68h98M30 92h54" fill="none" stroke="#a7a9aa" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M126 36l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z" fill="none" stroke="#414141" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+
+            <!-- 右中紙片 -->
+            <g transform="translate(808 258) rotate(-6)">
+              <rect x="6" y="6" width="166" height="120" rx="10" fill="#193938" opacity=".15"/>
+              <rect width="166" height="120" rx="10" fill="#f6f8f7" stroke="#414141" stroke-width="2"/>
+              <path d="M36 62c0-20 18-32 38-26 18 5 24 22 14 36-10 14-30 12-34-4-4-14 10-22 22-16" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M108 78l16-16m0 16-16-16" fill="none" stroke="#e35097" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- 右下裁切紙片 -->
+            <g transform="translate(756 518) rotate(5)">
+              <rect x="6" y="6" width="196" height="136" rx="10" fill="#193938" opacity=".15"/>
+              <rect width="196" height="136" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
+              <rect x="30" y="34" width="54" height="54" rx="8" fill="none" stroke="#414141" stroke-width="2.2"/>
+              <path d="M104 44c16 14 34 14 50 0M104 74c16 14 34 14 50 0" fill="none" stroke="#147f83" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+
+            <!-- 指向中央的幾何箭頭與對位十字 -->
+            <g fill="none" stroke="#414141" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
+              <path d="M214 178l34 26m-18 2 18-2-3-18"/>
+              <path d="M748 184l-34 24m18 3-18-3 4-18"/>
+              <path d="M212 456h16m-8-8v16"/>
+              <path d="M724 442h16m-8-8v16"/>
+            </g>
+            <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".75">
+              <path d="M254 88h14m-7-7v14"/>
+              <path d="M686 572h14m-7-7v14"/>
+            </g>
+          </svg>
+
+          <div class="empty-prompt">
+            <div class="empty-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M12 15V8"/>
+                <path d="m9 11 3-3 3 3"/>
+              </svg>
+            </div>
+            <h2 class="empty-heading">把 ZIP 拖到這裡</h2>
+            <p class="empty-desc">支援塗鴉牆後台「整場下載」ZIP，或一次選多張 PNG。</p>
+            <button type="button" id="stage-pick-files" class="kit-button is-primary stage-pick-btn">
+              <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 16V4"/>
+                <path d="m7 9 5-5 5 5"/>
+                <path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/>
+              </svg>
+              <span>選擇 ZIP 或多張 PNG</span>
+            </button>
+            <div class="empty-meta-strip">
+              <span class="empty-spec-line" id="empty-spec"></span>
+              <span class="empty-privacy-line">檔案全程在本機處理，不會上傳</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="poster-wall" id="poster-wall" hidden>
+          <div class="poster-frame">
+            <canvas id="preview-canvas" width="849" height="1200" role="img" aria-label="海報預覽"></canvas>
+          </div>
+
+          <div class="wall-rail">
+            <div class="stat-hero">
+              <p class="stat-label">已拼入塗鴉</p>
+              <p class="stat-figure">
+                <strong id="doodle-count">0</strong><span class="stat-unit">張</span>
+              </p>
+              <p class="stat-skip" id="skip-note" hidden></p>
+            </div>
+
+            <div class="spec-card">
+              <p class="spec-size" id="preview-size-label"></p>
+              <p class="preview-meta" id="preview-meta"></p>
+            </div>
+
+            <div class="wall-actions">
+              <button type="button" id="shuffle" class="kit-button" disabled>
+                <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 3h5v5"/>
+                  <path d="M4 20 21 3"/>
+                  <path d="M21 16v5h-5"/>
+                  <path d="M15 15l6 6"/>
+                  <path d="M4 4l5 5"/>
+                </svg>
+                <span>重新排列</span>
+              </button>
+              <button type="submit" form="poster-form" id="download" class="kit-button is-primary" disabled>
+                <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 4v12"/>
+                  <path d="m7 11 5 5 5-5"/>
+                  <path d="M4 19h16"/>
+                </svg>
+                <span id="download-label">下載原尺寸 PNG</span>
+              </button>
+            </div>
+
+            <p class="wall-drop-tip">把新 ZIP 拖到這面牆即可更換</p>
+          </div>
+        </div>
+
+        <div class="drag-overlay" aria-hidden="true">
+          <div class="drag-overlay-box">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v12"/>
+              <path d="m7 11 5 5 5-5"/>
+              <path d="M4 19h16"/>
+            </svg>
+            <span>放開滑鼠，立即拼上策展牆</span>
+          </div>
+        </div>
       </section>
     </main>
 
-    <footer class="portal-footer">展覽「亂入中 Breaking Doodles」</footer>
+    <footer class="kit-footer">展覽「亂入中 Breaking Doodles」· 工作人員展後工具</footer>
   </div>
   <script type="module" src="app.js"></script>
 </body>
