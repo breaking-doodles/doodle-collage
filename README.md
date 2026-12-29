@@ -1,56 +1,108 @@
-# 亂入中塗鴉大拼貼
+<p align="center">
+  <img src="assets/logo/logo-mark.svg" alt="亂入中 Breaking Doodles" width="84" />
+</p>
 
-給展覽工作人員用的純靜態網頁小工具，把塗鴉牆後台「整場下載」的 ZIP（或多張 PNG）拼成一張大海報下載。所有檔案只在瀏覽器本機處理，不上傳到任何伺服器。
+<h1 align="center">亂入中 Breaking Doodles｜塗鴉大拼貼</h1>
 
-網址：https://breaking-doodles.github.io/doodle-collage/
+<p align="center">
+  給工作人員在展後整理成果，把整場塗鴉拼成一張大海報。<br />
+  拖進 ZIP 就能拼，<strong>檔案不會上傳</strong>。
+</p>
 
-## 怎麼用
+<p align="center">
+  <img alt="A3 300 dpi" src="https://img.shields.io/badge/Poster-A3_300_dpi-40c2c2?style=flat-square" />
+  <img alt="Vanilla JS" src="https://img.shields.io/badge/Frontend-ES_Modules-40c2c2?style=flat-square&logo=javascript&logoColor=white" />
+  <img alt="No build" src="https://img.shields.io/badge/Build-not_needed-e35097?style=flat-square" />
+  <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub_Pages-auto_deploy-2088FF?style=flat-square&logo=githubactions&logoColor=white" />
+</p>
 
-1. 開啟網頁後，把整場下載的 `.zip` 檔（或多張透明底 `.png` 塗鴉）拖進選檔區或預覽區，或點「選擇 ZIP 或多張 PNG」。
-   - 支援不壓縮（stored）、重新壓縮（deflate）與大型 ZIP64；會自動略過資料夾、`__MACOSX`、非 PNG、全透明空白圖與單張超過 20 MB 的檔案。
-   - 讀取中會顯示進度並可按「取消」；重新選檔會自動停止舊的讀取工作。
-2. 選擇海報尺寸（A3 直式 300 dpi、A3 橫式 300 dpi、社群直式 1080 × 1350、大螢幕 3840 × 2160）與底色（霧白、青、炭灰）。
-3. 視需要修改標題與副標。副標在載入後會自動填入「共 N 張塗鴉」；一旦手動修改或清空，之後重新選檔也不會自動覆蓋。
-4. 按「重新排列」可換一組隨機種子，調整塗鴉順序與些微旋轉、偏移；按「下載原尺寸 PNG」輸出完整解析度海報。若裝置記憶體不足，改選較小尺寸再試即可。
+<p align="center">
+  <a href="https://breaking-doodles.github.io/doodle-collage/"><strong>開啟塗鴉大拼貼</strong></a>　·　
+  <a href="#能做什麼">能做什麼</a>　·　
+  <a href="#快速開始">快速開始</a>　·　
+  <a href="#專案結構">專案結構</a>　·　
+  <a href="#維護">維護</a>
+</p>
 
-## 怎麼改
+![塗鴉大拼貼](docs/images/page.jpg)
 
-本工具是純 HTML / CSS / 原生 JavaScript（ES Modules），不需建置、沒有外部相依套件：
+| A3 橫式，6 張 | 大螢幕，975 張 |
+|:---:|:---:|
+| <img src="docs/images/landscape.jpg" alt="6 張塗鴉的 A3 橫式海報" width="420" /> | <img src="docs/images/screen.jpg" alt="975 張塗鴉的大螢幕海報" width="420" /> |
 
-| 檔案 | 用途 |
-|---|---|
-| `index.html` | 頁面骨架與連結分享 meta 標籤（請保留 `<head>` 的 `og:*` 與 `twitter:card`） |
-| `styles/tokens.css` | 品牌色票變數 |
-| `styles/fonts.css` | 本機字體分檔設定（Sarasa Mono TC 700、GenSekiGothic TW 400 / 700） |
-| `styles/tool.css` | 工具頁版面與響應式樣式 |
-| `unzip.js` | 用 `File.slice` 串流讀 ZIP 目錄與單張 PNG（支援 stored / deflate / ZIP64） |
-| `layout.js` | 海報尺寸與底色設定、去透明邊偵測、決定性亂數與拼貼排版純函式 |
-| `poster.js` | Canvas 海報繪製（預覽縮小版與原尺寸輸出共用同一套座標） |
-| `app.js` | 畫面操作、進度與取消控制、縮圖快取與下載流程 |
-| `tests/*.test.mjs` | 頁面資源、ZIP 讀取與排版的自動化測試 |
+<p align="center"><sub>畫面為測試用塗鴉</sub></p>
 
-- 要調整海報尺寸、底色或預設標題：改 `layout.js` 的 `POSTER_SIZES`、`POSTER_THEMES`、`DEFAULT_TITLE`。
-- 要調整海報版面、標題字級或貼紙陰影：改 `poster.js` 與 `layout.js` 的 `computePosterZones` / `computeCollageLayout`。
-- `assets/` 裡的品牌 SVG 由 `../doodle-brand/` 複製而來，不要直接編輯；若有更新請用 `npm run brand:check` 檢查。
+---
 
-## 本機預覽與檢查
+## 能做什麼
 
-需要 Node.js 20 以上（不需 `npm install`）：
+| | 功能 | 說明 |
+|---|---|---|
+| 📦 | **讀取 ZIP** | 直接用塗鴉牆後台的整場下載，也能選多張 PNG |
+| 🧩 | **自動排版** | 依張數算欄列，每張都放進去，不裁切 |
+| 🔀 | **重新排列** | 換一種順序和角度 |
+| 📐 | **四種尺寸** | A3 直式、A3 橫式（300 dpi）、社群直式 1080 × 1350、大螢幕 3840 × 2160 |
+| 🎨 | **三種底色** | 霧白、青、炭灰 |
+| ✏️ | **改標題** | 副標會自動填入張數，改過後就不再自動更新 |
 
-```bash
-# 啟動本機預覽（僅開放本機 127.0.0.1），開啟 http://127.0.0.1:4190/doodle-collage/
-npm start
+> [!IMPORTANT]
+> 空白、損壞、檔案超過 20 MB 或尺寸太大的圖會略過，並顯示略過幾張。下載失敗通常是記憶體不足，請改選小一點的尺寸。
 
-# 執行所有單元測試與靜態檢查
-npm test
+## 運作方式
 
-# 檢查品牌素材是否與 ../doodle-brand/ 一致
-npm run brand:check
+```mermaid
+flowchart LR
+  A[塗鴉牆後台<br/>整場下載] -->|ZIP| B[逐張讀取]
+  B --> C[裁掉透明邊並縮小]
+  C --> D[自動排版]
+  D --> E[下載海報 PNG]
 ```
 
-## 字體授權
+---
 
-網頁與海報繪製使用的字體皆置於 `fonts/`（離線自託管，不連外部 CDN）：
+## 快速開始
 
-- **Sarasa Mono TC（等距更紗黑體）**：用於標題與英文標語，授權條款見 `fonts/LICENSE-Sarasa-OFL-1.1.txt`（SIL Open Font License 1.1）。
-- **GenSekiGothic TW（源石黑體）**：用於內文與副標，授權條款見 `fonts/LICENSE-GenSeki-OFL-1.1.txt`（SIL Open Font License 1.1）。
+線上版直接開 https://breaking-doodles.github.io/doodle-collage/ 。要在自己電腦上改，需要 **Node.js 20 以上**，不用安裝套件。
+
+```powershell
+npm start    # 本機預覽，開啟 http://127.0.0.1:4190/doodle-collage/
+npm test     # 執行檢查
+```
+
+---
+
+## 專案結構
+
+有 ★ 的是最常改的檔案。
+
+```text
+doodle-collage/
+├── layout.js            # ★ 尺寸、底色、預設標題與排版
+├── poster.js            # ★ 海報繪製
+├── unzip.js             # 讀取 ZIP
+├── app.js               # 選檔、進度、預覽與下載
+├── index.html           # 頁面，含連結分享用的 meta 標籤
+├── 404.html             # 找不到頁面
+├── styles/              # 樣式；色票在 tokens.css，字體在 fonts.css
+├── assets/              # 從 doodle-brand 複製的素材，不要直接改
+├── fonts/               # 字型與授權
+├── tests/               # 自動檢查
+├── tools/preview.mjs    # 本機預覽
+└── docs/SPEC.md         # 規格
+```
+
+
+---
+
+## 維護
+
+> [!WARNING]
+> 合併到 `main` 會直接更新線上。請先開分支，再發 Pull Request。
+
+- 上線前執行 `npm run brand:check`，確認素材和 `doodle-brand` 一致（兩個專案要放在同一層）。不一致時 GitHub 不會部署。
+- 每天 09:27 GitHub 會自動同步素材並上線。404 範本有變時要手動改。
+- 開發規則在 [`AGENTS.md`](AGENTS.md)。
+
+## 授權
+
+字型 Sarasa Mono TC 與 GenSekiGothic TW 採 SIL Open Font License 1.1，授權檔在 `fonts/`。
