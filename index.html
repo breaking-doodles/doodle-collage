@@ -32,16 +32,12 @@
     <header class="kit-header">
       <img src="assets/logo/logo-mark.svg" alt="" width="48" height="46">
       <img src="assets/logo/wordmark-zh.svg" alt="亂入中" width="104" height="38">
-      <img class="header-arrow" src="assets/shapes/arrow-long.svg" alt="" width="150" height="16">
+      <img src="assets/shapes/arrow-long.svg" alt="" width="150" height="16">
+      <h1 class="kit-title">塗鴉大拼貼</h1>
       <a class="kit-back" href="/doodle-portal/">回入口網站</a>
     </header>
 
     <main id="main-content" class="workspace">
-      <div class="intro">
-        <h1 class="kit-title">塗鴉大拼貼</h1>
-        <p class="kit-lead">把展場整包塗鴉在本機拼成大海報。</p>
-      </div>
-
       <form id="poster-form" class="kit-panel controls" novalidate>
         <div class="dropzone" id="dropzone">
           <input
@@ -53,7 +49,7 @@
             multiple
           >
           <div class="section-head">
-            <span class="kit-label">匯入檔案</span>
+            <h2 class="kit-section">01　匯入檔案</h2>
             <span class="local-note">本機處理、不上傳</span>
           </div>
           <button type="button" id="pick-files" class="kit-button pick-btn">
@@ -66,6 +62,7 @@
           </button>
         </div>
 
+        <h2 class="kit-section">02　海報設定</h2>
         <fieldset class="control-group">
           <legend class="kit-label">海報尺寸</legend>
           <div class="choice-grid size-choices" id="size-choices"></div>
@@ -83,7 +80,7 @@
 
         <div class="field">
           <label class="kit-label" for="subtitle">副標</label>
-          <input id="subtitle" class="kit-input" type="text" placeholder="載入後自動填入「共 N 張塗鴉」" autocomplete="off">
+          <input id="subtitle" class="kit-input" type="text" placeholder="自動填入「共 N 張塗鴉」" autocomplete="off">
         </div>
       </form>
 
@@ -102,84 +99,39 @@
             <progress id="progress-bar" aria-labelledby="progress-text" max="1" value="0"></progress>
           </div>
 
+          <svg class="error-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v8m0 2v2"/>
+          </svg>
           <p class="wall-error" id="error" role="alert"></p>
           <p class="wall-status" id="load-status" role="status"></p>
         </div>
 
         <div class="empty-wall" id="empty-wall">
-          <!-- 散落紙片與幾何線稿只作空牆視覺示意，刻意避開中央拖放區 -->
-          <svg class="empty-art" viewBox="0 0 960 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <!-- 左上裁切紙片 -->
-            <g transform="translate(-26 24) rotate(-8)">
-              <rect x="6" y="6" width="184" height="132" rx="10" fill="#193938" opacity=".15"/>
-              <rect width="184" height="132" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
-              <path d="M36 78c16-32 36-32 46-4s28 24 44-8c10-20 24-18 32-2" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round"/>
-              <circle cx="144" cy="36" r="6" fill="none" stroke="#e35097" stroke-width="2.2"/>
+          <svg class="papers papers-start" viewBox="0 0 360 250" aria-hidden="true">
+            <g transform="translate(148 -30) rotate(13)">
+              <rect width="190" height="130" rx="9"/>
+              <path class="ink" d="M27 75Q60 17 70 66T109 64T162 59M42 96Q98 77 147 91"/>
             </g>
-
-            <!-- 左中斜向紙片 -->
-            <g transform="translate(-14 268) rotate(6)">
-              <rect x="6" y="6" width="154" height="114" rx="10" fill="#193938" opacity=".15"/>
-              <rect width="154" height="114" rx="10" fill="#f6f8f7" stroke="#414141" stroke-width="2"/>
-              <path d="M34 80 56 36l22 36 18-24 20 32" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M108 30h14M115 23v14" fill="none" stroke="#147f83" stroke-width="2.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- 左下裁切紙片 -->
-            <g transform="translate(18 516) rotate(-5)">
-              <rect x="6" y="6" width="192" height="136" rx="10" fill="#193938" opacity=".15"/>
-              <rect width="192" height="136" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
-              <circle cx="76" cy="68" r="28" fill="none" stroke="#414141" stroke-width="2.2" stroke-dasharray="6 6"/>
-              <path d="M114 48c20 0 34 14 34 32s-16 26-30 16" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- 右上裁切紙片 -->
-            <g transform="translate(788 18) rotate(7)">
-              <rect x="6" y="6" width="188" height="134" rx="10" fill="#193938" opacity=".15"/>
-              <rect width="188" height="134" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
-              <path d="M30 44h68M30 68h98M30 92h54" fill="none" stroke="#a7a9aa" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M126 36l8 16 18 2-13 12 3 18-16-9-16 9 3-18-13-12 18-2z" fill="none" stroke="#414141" stroke-width="2" stroke-linejoin="round"/>
-            </g>
-
-            <!-- 右中紙片 -->
-            <g transform="translate(808 258) rotate(-6)">
-              <rect x="6" y="6" width="166" height="120" rx="10" fill="#193938" opacity=".15"/>
-              <rect width="166" height="120" rx="10" fill="#f6f8f7" stroke="#414141" stroke-width="2"/>
-              <path d="M36 62c0-20 18-32 38-26 18 5 24 22 14 36-10 14-30 12-34-4-4-14 10-22 22-16" fill="none" stroke="#414141" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M108 78l16-16m0 16-16-16" fill="none" stroke="#e35097" stroke-width="2.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- 右下裁切紙片 -->
-            <g transform="translate(756 518) rotate(5)">
-              <rect x="6" y="6" width="196" height="136" rx="10" fill="#193938" opacity=".15"/>
-              <rect width="196" height="136" rx="10" fill="#ffffff" stroke="#414141" stroke-width="2"/>
-              <rect x="30" y="34" width="54" height="54" rx="8" fill="none" stroke="#414141" stroke-width="2.2"/>
-              <path d="M104 44c16 14 34 14 50 0M104 74c16 14 34 14 50 0" fill="none" stroke="#147f83" stroke-width="2.2" stroke-linecap="round"/>
-            </g>
-
-            <!-- 指向中央的幾何箭頭與對位十字 -->
-            <g fill="none" stroke="#414141" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55">
-              <path d="M214 178l34 26m-18 2 18-2-3-18"/>
-              <path d="M748 184l-34 24m18 3-18-3 4-18"/>
-              <path d="M212 456h16m-8-8v16"/>
-              <path d="M724 442h16m-8-8v16"/>
-            </g>
-            <g fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".75">
-              <path d="M254 88h14m-7-7v14"/>
-              <path d="M686 572h14m-7-7v14"/>
+            <g transform="translate(-45 45) rotate(-11)">
+              <rect width="270" height="195" rx="10"/>
+              <path d="M69 105Q53 80 89 73L95 32Q100 21 129 62Q153 55 174 63Q210 20 209 48L207 86C245 149 94 173 69 105ZM110 92l1 6M166 88v6M128 106q8 10 14-2q9 8 15-2M87 99L54 93M90 109l-31 7M190 93l36-10M191 102l34 5"/>
+              <path class="ink" d="M57 158q25-21 22-5t29-5q-16 24 13 8t18-2q-5 5 19 0t73 2M213 39l15-13m-6 25 21-5"/>
             </g>
           </svg>
-
-          <div class="empty-prompt">
-            <div class="empty-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="16" rx="2"/>
-                <path d="M12 15V8"/>
-                <path d="m9 11 3-3 3 3"/>
-              </svg>
-            </div>
+          <svg class="papers papers-end" viewBox="0 0 410 285" aria-hidden="true">
+            <g transform="translate(10 165) rotate(-14)">
+              <rect width="205" height="155" rx="9"/>
+              <path class="ink" d="M25 82C85 4 121 125 54 90S171 4 137 68S75 113 160 95"/>
+            </g>
+            <g transform="translate(172 6) rotate(10)">
+              <rect width="290" height="215" rx="10"/>
+              <path class="ink" d="M30 110C-9 56 138 32 130 82S19 117 83 57S217 64 164 95S48 58 164 38Q205 34 218 61"/>
+              <path d="M34 155Q93 95 125 138T202 121Q212 98 214 76M64 153q-8 34 29 17t54-11M132 142l-10 37 20-5M159 146l-4 40 21-5M189 116q-6-44 20-31l19 15-22 6M201 94h1"/>
+            </g>
+          </svg>
+          <div class="kit-empty empty-prompt">
             <h2 class="empty-heading">把 ZIP 拖到這裡</h2>
-            <p class="empty-desc">支援塗鴉牆後台「整場下載」ZIP，或一次選多張 PNG。</p>
+            <p class="empty-desc">從塗鴉牆後台「整場下載」，拼成一張海報。</p>
             <button type="button" id="stage-pick-files" class="kit-button is-primary stage-pick-btn">
               <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 16V4"/>
