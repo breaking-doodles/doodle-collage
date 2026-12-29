@@ -32,7 +32,66 @@
       <h1>塗鴉大拼貼</h1>
       <a class="back" href="/doodle-portal/">回入口網站</a>
     </header>
-    <main class="tool"></main>
+
+    <main class="tool">
+      <form id="poster-form" class="panel" novalidate>
+        <div class="dropzone" id="dropzone">
+          <input
+            id="file-input"
+            class="sr-only"
+            type="file"
+            accept=".zip,application/zip,image/png,.png"
+            multiple
+          >
+          <button type="button" id="pick-files" class="pick-btn">選擇 ZIP 或多張 PNG</button>
+          <p class="drop-hint">拖放整場下載的 ZIP 或多張 PNG，全程在本機處理、不上傳。</p>
+        </div>
+
+        <div class="progress-box" id="progress-box" hidden>
+          <div class="progress-row">
+            <span id="progress-text" role="status">正在讀取塗鴉…</span>
+            <button type="button" id="cancel-load" class="cancel-btn">取消</button>
+          </div>
+          <progress id="progress-bar" max="1" value="0"></progress>
+        </div>
+
+        <p class="status" id="load-status" role="status"></p>
+        <p class="error" id="error" role="alert"></p>
+
+        <fieldset>
+          <legend>海報尺寸</legend>
+          <div class="choice-grid size-choices" id="size-choices"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>底色</legend>
+          <div class="choice-grid theme-choices" id="theme-choices"></div>
+        </fieldset>
+
+        <div class="field">
+          <label for="title">標題</label>
+          <input id="title" type="text" value="一群塗鴉正在接管展場" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="subtitle">副標</label>
+          <input id="subtitle" type="text" placeholder="載入後自動填入「共 N 張塗鴉」" autocomplete="off">
+        </div>
+
+        <div class="actions">
+          <button type="button" id="shuffle" class="secondary-btn" disabled>重新排列</button>
+          <button type="submit" id="download" class="download" disabled>下載原尺寸 PNG</button>
+        </div>
+      </form>
+
+      <section class="preview" id="preview-drop" aria-label="海報預覽">
+        <div class="canvas-stage">
+          <canvas id="preview-canvas" width="849" height="1200" role="img" aria-label="海報預覽"></canvas>
+        </div>
+        <p class="preview-meta" id="preview-meta"></p>
+      </section>
+    </main>
+
     <footer class="portal-footer">展覽「亂入中 Breaking Doodles」</footer>
   </div>
   <script type="module" src="app.js"></script>
