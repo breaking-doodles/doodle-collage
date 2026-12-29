@@ -40,6 +40,7 @@
             id="file-input"
             class="sr-only"
             type="file"
+            aria-label="選擇 ZIP 或多張 PNG"
             accept=".zip,application/zip,image/png,.png"
             multiple
           >
@@ -52,7 +53,7 @@
             <span id="progress-text" role="status">正在讀取塗鴉…</span>
             <button type="button" id="cancel-load" class="cancel-btn">取消</button>
           </div>
-          <progress id="progress-bar" max="1" value="0"></progress>
+          <progress id="progress-bar" aria-labelledby="progress-text" max="1" value="0"></progress>
         </div>
 
         <p class="status" id="load-status" role="status"></p>

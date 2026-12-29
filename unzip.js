@@ -146,6 +146,7 @@ export async function readZipDirectory(file, maxEntryBytes = MAX_ENTRY_BYTES) {
   let skippedOversize = 0;
   let skippedUnsupported = 0;
   let cursor = 0;
+  let parsed = 0;
 
   while (cursor < cdBytes.byteLength) {
     if (cursor + 46 > cdBytes.byteLength || cdView.getUint32(cursor, true) !== SIG_CENTRAL) {
@@ -171,6 +172,7 @@ export async function readZipDirectory(file, maxEntryBytes = MAX_ENTRY_BYTES) {
       parseZip64Extra(cdBytes.subarray(cursor + 46 + nameLen, cursor + 46 + nameLen + extraLen), sizes);
     }
     cursor = nextCursor;
+    parsed += 1;
 
     if (isSkippableZipPath(name)) continue;
 
@@ -201,6 +203,11 @@ export async function readZipDirectory(file, maxEntryBytes = MAX_ENTRY_BYTES) {
       uncompressedSize: sizes.uncompressedSize,
       localOffset: sizes.localOffset,
     });
+  }
+
+  // 筆數對不上代表目錄缺了一段，寧可提示也不要默默漏圖。舊式 ZIP 的筆數只有 16 位元。
+  if (parsed % 65536 !== totalEntries % 65536) {
+    throw new ZipError("ZIP 檔案目錄不完整，檔案可能已損壞。", "corrupt");
   }
 
   return { entries, totalEntries, skippedOversize, skippedUnsupported };
@@ -275,7 +282,11 @@ export async function extractZipEntry(file, entry, maxBytes = MAX_ENTRY_BYTES, s
     return new Uint8Array(await slice.arrayBuffer());
   }
   if (entry.method === 8) {
-    return inflateRawWithLimit(slice, maxBytes, signal);
+    const bytes = await inflateRawWithLimit(slice, maxBytes, signal);
+    if (bytes.byteLength !== entry.uncompressedSize) {
+      throw new ZipError("圖片解壓後大小不符，檔案可能已損壞。", "corrupt");
+    }
+    return bytes;
   }
   throw new ZipError("不支援的壓縮方式。", "unsupported");
 }

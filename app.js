@@ -35,6 +35,7 @@ const previewMeta = $("preview-meta");
 
 const MAX_SCAN_EDGE = 1024;
 const PREVIEW_MAX_EDGE = 1200;
+const MAX_PIXELS = 40_000_000;
 
 let doodles = [];
 let sizeId = POSTER_SIZES[0].id;
@@ -58,6 +59,7 @@ function releaseDoodles(list) {
 function updateControls() {
   const hasDoodles = doodles.length > 0;
   shuffleBtn.disabled = !hasDoodles || isLoading || isExporting;
+  pickFilesBtn.disabled = isExporting;
   downloadBtn.disabled = !hasDoodles || isLoading || isExporting;
   downloadBtn.textContent = isExporting ? "正在產生原尺寸 PNG…" : "下載原尺寸 PNG";
 }
@@ -74,7 +76,7 @@ function formatSkipSummary({ blank, corrupt, oversize, unsupported }) {
   const parts = [];
   if (blank > 0) parts.push(`空白圖 ${blank} 張`);
   if (corrupt > 0) parts.push(`損壞圖 ${corrupt} 張`);
-  if (oversize > 0) parts.push(`超過 20 MB ${oversize} 張`);
+  if (oversize > 0) parts.push(`檔案或尺寸太大 ${oversize} 張`);
   if (unsupported > 0) parts.push(`不支援格式 ${unsupported} 張`);
   return parts.length > 0 ? `（略過 ${parts.join("、")}）` : "";
 }
@@ -83,6 +85,9 @@ function formatSkipSummary({ blank, corrupt, oversize, unsupported }) {
 async function decodeAndTrim(blob, maxEdge, scratchCanvas, scratchCtx, tileCanvas, tileCtx) {
   let source;
   try {
+    // 檔案很小的 PNG 也可能展開成上億像素，先看檔頭寫的寬高再決定要不要解碼。
+    const head = new DataView(await blob.slice(0, 24).arrayBuffer());
+    if (head.getUint32(16) * head.getUint32(20) > MAX_PIXELS) return { status: "toobig" };
     source = await createImageBitmap(blob);
   } catch {
     return { status: "corrupt" };
@@ -152,6 +157,10 @@ function cancelActiveLoad() {
 async function loadFromFiles(fileList) {
   const files = Array.from(fileList || []);
   if (files.length === 0) return;
+  if (isExporting) {
+    errorEl.textContent = "正在產生海報，完成後再選檔。";
+    return;
+  }
 
   const zipFile = files.find((f) => /\.zip$/i.test(f.name) || f.type === "application/zip");
   const pngFiles = zipFile
@@ -271,6 +280,8 @@ async function loadFromFiles(fileList) {
           loaded.push(result.doodle);
         } else if (result.status === "blank") {
           skipped.blank += 1;
+        } else if (result.status === "toobig") {
+          skipped.oversize += 1;
         } else {
           skipped.corrupt += 1;
         }
@@ -511,7 +522,8 @@ $("poster-form").addEventListener("submit", (event) => {
   exportFullPng();
 });
 
-window.addEventListener("pagehide", () => {
+window.addEventListener("pagehide", (event) => {
+  if (event.persisted) return; // 按上一頁回來時還要用。
   releaseDoodles(doodles);
   doodles = [];
 });
