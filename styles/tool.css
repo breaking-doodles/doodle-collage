@@ -1,5 +1,3 @@
-/* 塗鴉大拼貼專用版面；共用色票、字體與元件由 tokens.css、fonts.css、kit.css 提供。 */
-
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -36,58 +34,28 @@
   min-height: 100dvh;
 }
 
-/* 頁首長箭頭比照儀表板大螢幕比例，在窄螢幕隱藏避免壓到右側背景插畫。 */
-.kit-header .header-arrow {
-  height: 16px;
-  width: auto;
-  margin-left: 6px;
-}
-
 .workspace {
   flex: 1;
-  width: min(1420px, 100%);
-  margin: 0 auto;
-  padding: 18px clamp(16px, 3vw, 44px) 16px;
+  width: min(1520px, 100%);
+  margin: auto;
+  padding: 24px 3.5vw;
   display: grid;
-  grid-template-columns: minmax(308px, 352px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas:
-    "intro stage"
-    "panel stage";
-  gap: 14px 24px;
-  align-items: start;
+  grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr);
+  gap: 2vw;
 }
 
-.intro {
-  grid-area: intro;
-  min-width: 0;
-  padding-right: 34px; /* 預留 kit-title 右上角三道桃紅線空間 */
-}
-
-/* 讓標題在左側窄欄也能維持單行，不擠壓 1440×900 單頁高度。 */
-.intro .kit-title {
-  font-size: clamp(30px, 2.7vw, 42px);
-}
-
-.intro .kit-lead {
-  font-size: 15px;
-  margin-top: 6px;
-}
-
-/* 左側窄設定區 */
 .controls {
-  grid-area: panel;
   display: grid;
-  gap: 14px;
-  padding: 16px 18px;
+  align-content: start;
+  gap: 16px;
+  padding: clamp(16px, 1.8vw, 28px);
   min-width: 0;
 }
 
 .dropzone {
   display: grid;
-  gap: 8px;
-  padding-bottom: 14px;
-  border-bottom: 1.5px solid color-mix(in srgb, var(--line) 55%, white);
+  gap: 14px;
+  margin-bottom: 8px;
   transition: background-color 140ms ease;
 }
 
@@ -111,12 +79,6 @@
   font-size: 14px;
 }
 
-.pick-btn {
-  width: 100%;
-  min-height: 48px;
-  font-size: 16px;
-}
-
 .control-group {
   margin: 0;
   padding: 0;
@@ -127,7 +89,6 @@
 .controls .kit-label {
   display: block;
   padding: 0;
-  font-size: 15px;
 }
 
 .choice-grid {
@@ -147,14 +108,11 @@
 .controls .kit-option {
   width: 100%;
   min-width: 0;
-  padding: 0 10px;
-  font-size: 15px;
+  padding: 0 6px;
 }
 
 .size-option {
   justify-content: flex-start;
-  padding: 0 12px;
-  gap: 9px;
 }
 
 .size-icon {
@@ -181,31 +139,14 @@
   min-width: 0;
 }
 
-.controls .kit-input {
-  min-height: 46px;
-  font-size: 16px;
-}
-
-/* 右側大型青色策展牆 */
 .wall {
-  grid-area: stage;
   position: relative;
-  align-self: stretch;
   min-width: 0;
-  min-height: min(690px, calc(100dvh - 180px));
-  padding: 20px 24px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
-  border: 2px solid var(--charcoal);
-}
-
-/* 青底上用深炭灰配白光暈焦點框，確保 WCAG 對比高於 4.5:1。 */
-.wall :focus-visible {
-  outline: 3px solid var(--charcoal);
-  outline-offset: 3px;
-  box-shadow: 0 0 0 5px white;
 }
 
 .wall-feedback {
@@ -262,14 +203,20 @@
   display: none;
 }
 
-/* 錯誤訊息只用品牌色票：白底炭灰字達 10.2:1 對比，左緣與圖示用粉紅標示警示。 */
+.error-icon { display: none; }
+.error-icon:has(+ .wall-error:not(:empty)) {
+  display: block;
+  grid-area: 1 / 1;
+  align-self: center;
+  margin-left: 14px;
+  z-index: 1;
+}
 .wall-error {
+  grid-area: 1 / 1;
   padding: 12px 16px 12px 44px;
-  border: 2px solid var(--charcoal);
-  border-left: 6px solid var(--pink);
-  border-radius: 10px;
-  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e35097' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E") 14px center / 20px 20px no-repeat;
-  color: var(--charcoal);
+  border-left: 5px solid var(--pink);
+  border-radius: var(--radius);
+  background: white;
   font-weight: 700;
 }
 
@@ -295,92 +242,62 @@
   border: 0;
 }
 
-/* 空牆狀態：散落塗鴉紙片直接靠齊策展牆邊緣裁切，中央留白放拖放區 */
 .empty-wall {
   position: relative;
   flex: 1;
-  min-height: 440px;
-  margin: -20px -24px;
   display: grid;
-  place-items: center;
+  align-items: center;
+  margin: -20px;
   overflow: hidden;
-  padding: 28px 24px;
+  container-type: inline-size;
 }
 
-.wall:has(.wall-feedback > .progress-box:not([hidden]), .wall-feedback > .wall-error:not(:empty), .wall-feedback > .wall-status:not(:empty)) .empty-wall {
+.wall-feedback:has(.progress-box:not([hidden]), .wall-error:not(:empty), .wall-status:not(:empty)) + .empty-wall {
   margin-top: 0;
 }
 
-.empty-art {
+.empty-wall::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 11cqw;
+  left: 23cqw;
+  width: min(10cqw, 81px);
+  aspect-ratio: 1;
+  background: url(../assets/raster/starburst-rough.webp) center / contain no-repeat;
   pointer-events: none;
 }
 
-.empty-prompt {
-  position: relative;
-  z-index: 1;
-  width: min(460px, 100%);
-  display: grid;
-  justify-items: center;
-  gap: 12px;
-  text-align: center;
+.papers {
+  position: absolute;
+  width: 38%;
+  pointer-events: none;
+  stroke: var(--charcoal);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
 }
 
-.empty-badge {
-  width: 60px;
-  height: 60px;
-  border-radius: var(--radius);
-  background: white;
-  border: 2px solid var(--charcoal);
-  color: var(--charcoal);
-  display: grid;
-  place-items: center;
+.papers rect { fill: white; stroke: var(--grey); stroke-width: 1.5; }
+.papers-start { top: 0; left: 0; }
+.papers-end { bottom: 0; right: 0; width: 39%; }
+.papers-start .ink { stroke: var(--pink); }
+.papers-end .ink { stroke: var(--teal-ink); }
+
+.empty-prompt {
+  padding-block: 19cqw;
+  gap: 18px;
 }
 
 .empty-heading {
   margin: 0;
-  font: 700 clamp(26px, 2.5vw, 34px)/1.2 var(--heading);
-  color: var(--charcoal);
+  font: 700 clamp(26px, 5.4cqw, 52px)/1.25 var(--heading);
 }
 
-.empty-desc {
-  margin: 0;
-  color: var(--charcoal);
-  font-size: 16px;
-  font-weight: 700;
-  text-wrap: balance;
-}
+.empty-desc { margin: 0; text-wrap: balance; }
+.empty-meta-strip { display: grid; gap: 4px; font-size: 14px; }
+.empty-spec-line { font-weight: 700; }
 
-.stage-pick-btn {
-  margin-top: 4px;
-  min-width: min(260px, 100%);
-}
-
-/* 仿儀表板大螢幕的青底白帶，兩行置中避免換行出現孤立分隔點。 */
-.empty-meta-strip {
-  margin-top: 6px;
-  padding: 10px 18px;
-  border-radius: 8px;
-  background: white;
-  color: var(--charcoal);
-  font-size: 14px;
-  display: grid;
-  gap: 2px;
-  justify-items: center;
-}
-
-.empty-spec-line {
-  font-weight: 700;
-}
-
-.empty-privacy-line {
-  color: var(--muted);
-}
-
-/* 載入後策展牆：左側海報主角 + 右側特大數字與動作欄 */
 .poster-wall {
   position: relative;
   z-index: 1;
@@ -404,7 +321,7 @@
 .poster-frame canvas {
   display: block;
   max-width: 100%;
-  max-height: min(640px, calc(100dvh - 230px));
+  max-height: clamp(320px, 100dvh - 260px, 640px);
   width: auto;
   height: auto;
   border: 3px solid white;
@@ -415,7 +332,7 @@
 
 /* 顯示錯誤或進度條時微縮預覽高度，讓 1440×900 仍維持免捲動。 */
 .wall:has(.progress-box:not([hidden]), .wall-error:not(:empty)) .poster-frame canvas {
-  max-height: min(560px, calc(100dvh - 300px));
+  max-height: clamp(240px, 100dvh - 360px, 540px);
 }
 
 .wall-rail {
@@ -426,6 +343,7 @@
 }
 
 .stat-hero {
+  container-type: inline-size;
   display: grid;
   gap: 4px;
 }
@@ -445,9 +363,10 @@
 }
 
 .stat-figure strong {
-  font: 700 clamp(56px, 5.2vw, 80px)/0.96 var(--heading);
+  font: 700 min(84px, 34cqw)/0.96 var(--heading);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .stat-unit {
@@ -456,21 +375,12 @@
 
 .stat-skip {
   margin: 6px 0 0;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border-left: 4px solid var(--pink);
-  background: white;
-  color: var(--charcoal);
   font: 700 14px/1.45 var(--body);
 }
 
 .spec-card {
   display: grid;
   gap: 4px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: white;
-  color: var(--charcoal);
 }
 
 .spec-size {
@@ -480,7 +390,6 @@
 
 .preview-meta {
   margin: 0;
-  color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
 }
@@ -536,10 +445,6 @@
   box-shadow: 5px 5px 0 var(--charcoal);
 }
 
-.kit-footer {
-  border-top: 1px solid color-mix(in srgb, var(--line) 60%, white);
-}
-
 /* 中寬度螢幕：海報與動作欄改上下排列，讓海報寬度不被擠窄 */
 @media (max-width: 1160px) {
   .poster-wall {
@@ -553,12 +458,12 @@
   }
 
   .wall-rail {
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
     align-items: center;
     gap: 14px 18px;
   }
 
-  .spec-card { grid-column: 1 / -1; }
+
   .wall-actions {
     grid-column: 1 / -1;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -568,133 +473,45 @@
 
 /* 平板與手機：單欄，策展牆優先呈現 */
 @media (max-width: 900px) {
-  .kit-header .header-arrow { display: none; }
-
   .workspace {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    grid-template-areas:
-      "intro"
-      "stage"
-      "panel";
     gap: 16px;
-    padding-top: 16px;
+    padding: 16px 3.5vw;
   }
 
-  .wall {
-    min-height: 0;
-    padding: 16px;
-  }
-
-  .empty-wall {
-    min-height: 360px;
-    margin: -16px;
-    padding: 24px 16px;
-  }
-
-  /* 窄螢幕淡化周邊紙片示意，避免干擾中央拖放提示閱讀 */
-  .empty-art { opacity: 0.34; }
+  .wall { grid-row: 1; }
 
   .poster-frame canvas {
     max-height: 60dvh;
   }
 }
 
-@media (max-width: 600px) {
-  /* 手機寬度時 kit-header 右側插畫會貼近左側字標，加柔和白漸層保住品牌辨識度。 */
-  .kit-header::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 48%, rgba(255, 255, 255, 0) 76%);
-    pointer-events: none;
-  }
-
-  .kit-header > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  .wall-rail {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .wall-actions {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .empty-wall {
-    min-height: 320px;
-  }
-
-  .empty-art { opacity: 0.22; }
+@container (max-width: 740px) {
+  .empty-prompt { padding-block: min(36cqw, 190px); gap: 14px; }
+  .empty-wall::before { display: none; }
+  .papers { width: min(46%, 250px); }
 }
 
-/* 320px 超窄螢幕微調：確保零橫向捲動且文字與點擊區不縮水 */
-@media (max-width: 400px) {
-  .kit-header {
-    padding-inline: 12px;
-    gap: 8px;
-  }
+@media (max-width: 600px) {
+  .wall-rail, .wall-actions { grid-template-columns: minmax(0, 1fr); }
+  .wall-rail { gap: 14px; }
+  .wall-drop-tip { padding-bottom: 22px; }
+  .wall { padding: 14px; }
+  .empty-wall { margin: -14px; }
+  .stat-figure strong { font-size: 56px; }
+  .stage-pick-btn, .pick-btn { padding: 0 10px; font-size: 16px; }
+  .drag-overlay-box { padding: 12px; font-size: 15px; }
+}
 
-  .kit-header .kit-back {
-    padding: 0 12px;
-    font-size: 14px;
-  }
+@media (max-width: 380px) {
+  .controls .kit-option { gap: 5px; font-size: 14px; padding: 0 4px; }
+  .controls .kit-input { font-size: 16px; }
+}
 
-  .workspace {
-    padding: 14px 12px 16px;
-  }
-
-  .controls {
-    padding: 14px;
-  }
-
-  .controls .kit-option {
-    padding: 0 8px;
-    font-size: 14px;
-    gap: 6px;
-  }
-
-  .size-option {
-    padding: 0 8px;
-    gap: 6px;
-  }
-
-  .wall {
-    padding: 12px;
-  }
-
-  .empty-wall {
-    margin: -12px;
-    padding: 20px 14px;
-  }
-
-  .empty-prompt {
-    gap: 10px;
-  }
-
-  .empty-heading {
-    font-size: 24px;
-  }
-
-  .empty-desc {
-    font-size: 15px;
-  }
-
-  .stage-pick-btn {
-    width: 100%;
-    padding: 0 14px;
-    font-size: 16px;
-  }
-
-  .stat-figure strong {
-    font-size: 48px;
-  }
-
-  .drag-overlay-box {
-    padding: 12px 16px;
-    font-size: 15px;
-  }
+@media print {
+  .kit-header, .kit-footer, .controls, .wall-rail, .wall-feedback,
+  .empty-wall, .drag-overlay { display: none; }
+  body, .wall { background: none; }
+  .workspace, .poster-wall { display: block; }
+  .poster-frame canvas { border: none; box-shadow: none; }
 }
