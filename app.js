@@ -7,6 +7,7 @@ import {
   computePreviewSize,
   findOpaqueBounds,
   getPosterSize,
+  getPosterTheme,
   nextSeed,
 } from "./layout.js";
 import { drawPoster } from "./poster.js";
@@ -16,8 +17,15 @@ const $ = (id) => document.getElementById(id);
 
 const fileInput = $("file-input");
 const pickFilesBtn = $("pick-files");
+const stagePickBtn = $("stage-pick-files");
 const dropzone = $("dropzone");
 const previewDrop = $("preview-drop");
+const emptyWall = $("empty-wall");
+const posterWall = $("poster-wall");
+const emptySpecEl = $("empty-spec");
+const doodleCountEl = $("doodle-count");
+const skipNoteEl = $("skip-note");
+const previewSizeLabelEl = $("preview-size-label");
 const progressBox = $("progress-box");
 const progressText = $("progress-text");
 const progressBar = $("progress-bar");
@@ -30,12 +38,14 @@ const titleInput = $("title");
 const subtitleInput = $("subtitle");
 const shuffleBtn = $("shuffle");
 const downloadBtn = $("download");
+const downloadLabel = $("download-label");
 const previewCanvas = $("preview-canvas");
 const previewMeta = $("preview-meta");
 
 const MAX_SCAN_EDGE = 1024;
 const PREVIEW_MAX_EDGE = 1200;
 const MAX_PIXELS = 40_000_000;
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 let doodles = [];
 let sizeId = POSTER_SIZES[0].id;
@@ -46,6 +56,7 @@ let loadToken = 0;
 let loadController = null;
 let isLoading = false;
 let isExporting = false;
+const BUSY_MESSAGE = "正在產生海報，完成後再選檔。";
 let renderTurn = 0;
 
 function releaseDoodles(list) {
@@ -58,10 +69,28 @@ function releaseDoodles(list) {
 
 function updateControls() {
   const hasDoodles = doodles.length > 0;
+  previewDrop.classList.toggle("has-doodles", hasDoodles);
+  posterWall.setAttribute("aria-busy", String(isLoading || isExporting));
+  emptyWall.hidden = hasDoodles;
+  posterWall.hidden = !hasDoodles;
+  if (hasDoodles) {
+    doodleCountEl.textContent = doodles.length.toLocaleString("zh-TW");
+  }
+
   shuffleBtn.disabled = !hasDoodles || isLoading || isExporting;
   pickFilesBtn.disabled = isExporting;
+  stagePickBtn.disabled = isExporting;
   downloadBtn.disabled = !hasDoodles || isLoading || isExporting;
-  downloadBtn.textContent = isExporting ? "正在產生原尺寸 PNG…" : "下載原尺寸 PNG";
+  downloadLabel.textContent = isExporting ? "正在產生原尺寸 PNG…" : "下載原尺寸 PNG";
+}
+
+function updateSpecText() {
+  const size = getPosterSize(sizeId);
+  const theme = getPosterTheme(themeId);
+  const dpiNote = size.detail.includes("300 dpi") ? "（300 dpi）" : "";
+  emptySpecEl.textContent = `${size.label} · ${size.width} × ${size.height} · ${theme.label}底`;
+  previewSizeLabelEl.textContent = `${size.label} · ${theme.label}底`;
+  previewMeta.textContent = `下載輸出 ${size.width} × ${size.height} px 原尺寸 PNG${dpiNote}，預覽為縮小版。`;
 }
 
 function setProgress(visible, current = 0, total = 1, label = "") {
@@ -72,13 +101,56 @@ function setProgress(visible, current = 0, total = 1, label = "") {
   progressText.textContent = label || `正在讀取塗鴉 ${current} / ${total} 張…`;
 }
 
-function formatSkipSummary({ blank, corrupt, oversize, unsupported }) {
+function formatSkipList({ blank, corrupt, oversize, unsupported }) {
   const parts = [];
   if (blank > 0) parts.push(`空白圖 ${blank} 張`);
   if (corrupt > 0) parts.push(`損壞圖 ${corrupt} 張`);
   if (oversize > 0) parts.push(`檔案或尺寸太大 ${oversize} 張`);
   if (unsupported > 0) parts.push(`不支援格式 ${unsupported} 張`);
-  return parts.length > 0 ? `（略過 ${parts.join("、")}）` : "";
+  return parts.join("、");
+}
+
+function formatSkipSummary(skipped) {
+  const detail = formatSkipList(skipped);
+  return detail ? `（略過 ${detail}）` : "";
+}
+
+/** 依四種海報比例建立 2px 線條的紙張與螢幕圖示。 */
+function createSizeIcon(id) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", "size-icon");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "20");
+  svg.setAttribute("height", "20");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+
+  const add = (tag, attrs) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.append(el);
+  };
+
+  if (id === "a3-portrait") {
+    add("rect", { x: "6.5", y: "2", width: "11", height: "20", rx: "1.5" });
+    add("line", { x1: "9.5", y1: "6", x2: "14.5", y2: "6" });
+  } else if (id === "a3-landscape") {
+    add("rect", { x: "2", y: "6.5", width: "20", height: "11", rx: "1.5" });
+    add("line", { x1: "6", y1: "10", x2: "18", y2: "10" });
+  } else if (id === "social") {
+    add("rect", { x: "4.5", y: "3.5", width: "15", height: "17", rx: "2" });
+    add("rect", { x: "7.5", y: "7", width: "9", height: "7.5", rx: "0.8" });
+  } else {
+    add("rect", { x: "2", y: "4.5", width: "20", height: "12", rx: "1.5" });
+    add("line", { x1: "12", y1: "16.5", x2: "12", y2: "20" });
+    add("line", { x1: "8", y1: "20", x2: "16", y2: "20" });
+  }
+
+  return svg;
 }
 
 /** 裁掉透明邊並縮小為 ImageBitmap，整個載入流程共用兩張暫存畫布以控管記憶體。 */
@@ -158,7 +230,7 @@ async function loadFromFiles(fileList) {
   const files = Array.from(fileList || []);
   if (files.length === 0) return;
   if (isExporting) {
-    errorEl.textContent = "正在產生海報，完成後再選檔。";
+    errorEl.textContent = BUSY_MESSAGE;
     return;
   }
 
@@ -224,7 +296,10 @@ async function loadFromFiles(fileList) {
   // 新檔案目錄確認可讀後才釋放舊縮圖，避免新舊兩批同時佔用大量記憶體。
   releaseDoodles(doodles);
   doodles = [];
+  skipNoteEl.hidden = true;
+  skipNoteEl.textContent = "";
   if (!subtitleEdited) subtitleInput.value = "";
+  updateControls();
 
   const total = itemsSource.length;
   const maxEdge = chooseStoredMaxEdge(total);
@@ -312,12 +387,17 @@ async function loadFromFiles(fileList) {
   loadController = null;
   setProgress(false);
 
+  const skipDetail = formatSkipList(skipped);
   const skipNote = formatSkipSummary(skipped);
   if (doodles.length === 0) {
     errorEl.textContent = `沒有可用的塗鴉圖片${skipNote}。`;
     statusEl.textContent = "";
+    skipNoteEl.hidden = true;
+    skipNoteEl.textContent = "";
   } else {
     statusEl.textContent = `已載入 ${doodles.length} 張塗鴉${skipNote}`;
+    skipNoteEl.hidden = !skipDetail;
+    skipNoteEl.textContent = skipDetail ? `略過：${skipDetail}` : "";
     if (!subtitleEdited) {
       subtitleInput.value = `共 ${doodles.length} 張塗鴉`;
     }
@@ -331,7 +411,12 @@ async function renderPreview() {
   const mine = ++renderTurn;
   const size = getPosterSize(sizeId);
   const preview = computePreviewSize(size.width, size.height, PREVIEW_MAX_EDGE);
-  previewMeta.textContent = `預覽為縮小版，下載會輸出 ${size.width} × ${size.height} 像素原尺寸 PNG（${size.label}，${size.detail}）。`;
+  updateSpecText();
+
+  if (doodles.length === 0) {
+    previewCanvas.setAttribute("aria-label", `塗鴉大拼貼預覽：尚未載入塗鴉，${size.label}`);
+    return;
+  }
 
   try {
     // 畫在暫存畫布再複製上來，連續調整設定時不會閃爍或被舊結果覆蓋。
@@ -357,9 +442,7 @@ async function renderPreview() {
     const titleText = titleInput.value.trim() || DEFAULT_TITLE;
     previewCanvas.setAttribute(
       "aria-label",
-      doodles.length > 0
-        ? `塗鴉大拼貼預覽：${titleText}，共 ${doodles.length} 張塗鴉，${size.label}`
-        : `塗鴉大拼貼預覽：尚未載入塗鴉，${size.label}`,
+      `塗鴉大拼貼預覽：${titleText}，共 ${doodles.length} 張塗鴉，${size.label}`,
     );
   } catch {
     if (mine === renderTurn) {
@@ -411,6 +494,7 @@ async function exportFullPng() {
     exportCanvas.width = 0;
     exportCanvas.height = 0;
     isExporting = false;
+    if (errorEl.textContent === BUSY_MESSAGE) errorEl.textContent = "";
     updateControls();
   }
 }
@@ -419,11 +503,15 @@ function buildChoiceButtons() {
   for (const size of POSTER_SIZES) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "choice-btn";
+    btn.className = "kit-option size-option";
     btn.dataset.sizeId = size.id;
     btn.setAttribute("aria-pressed", String(size.id === sizeId));
-    btn.textContent = size.label;
     btn.title = size.detail;
+
+    const label = document.createElement("span");
+    label.textContent = size.label;
+    btn.append(createSizeIcon(size.id), label);
+
     btn.addEventListener("click", () => {
       if (sizeId === size.id) return;
       sizeId = size.id;
@@ -438,13 +526,13 @@ function buildChoiceButtons() {
   for (const theme of Object.values(POSTER_THEMES)) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "choice-btn";
+    btn.className = "kit-option";
     btn.dataset.themeId = theme.id;
     btn.setAttribute("aria-pressed", String(theme.id === themeId));
 
     const swatch = document.createElement("span");
     swatch.className = "swatch";
-    swatch.style.background = theme.background;
+    swatch.dataset.theme = theme.id;
     swatch.setAttribute("aria-hidden", "true");
 
     btn.append(swatch, document.createTextNode(theme.label));
@@ -485,11 +573,14 @@ function bindDropTarget(target) {
   });
 }
 
-pickFilesBtn.addEventListener("click", () => {
+function openFilePicker() {
   // 清空 value 讓使用者重新選同一個檔案時也能觸發 change。
   fileInput.value = "";
   fileInput.click();
-});
+}
+
+pickFilesBtn.addEventListener("click", openFilePicker);
+stagePickBtn.addEventListener("click", openFilePicker);
 
 fileInput.addEventListener("change", () => {
   if (fileInput.files?.length) {
