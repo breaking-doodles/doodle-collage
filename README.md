@@ -81,6 +81,7 @@ doodle-collage/
 ├── poster.js            # ★ 海報繪製
 ├── unzip.js             # 讀取 ZIP
 ├── app.js               # 選檔、進度、預覽與下載
+├── year.js              # 頁尾年份自動顯示今年，從 doodle-brand 複製
 ├── index.html           # 頁面，含連結分享用的 meta 標籤
 ├── 404.html             # 找不到頁面
 ├── styles/              # 樣式；色票在 tokens.css，字體在 fonts.css，共用元件在 kit.css，本頁版面在 tool.css
