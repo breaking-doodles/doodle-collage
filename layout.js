@@ -6,6 +6,28 @@
 
 export const DEFAULT_TITLE = "一群塗鴉正在接管展場";
 
+const SNACK_BAG_ASPECT = 168 / 208;
+const SNACK_BAG_SCALE = 1.3;
+
+/** 標題去掉頭尾空白後剛好是「乖乖」時，觸發零食包彩蛋。 */
+export function isSnackEasterEgg(title) {
+  return typeof title === "string" && title.trim() === "乖乖";
+}
+
+/** 將零食包保持原始比例（168×208）置中放進星芒位置，略為放大讓外觀清楚可見。 */
+export function computeSnackSlot(slot) {
+  const height = slot.height * SNACK_BAG_SCALE;
+  const width = height * SNACK_BAG_ASPECT;
+  const cx = slot.x + slot.width / 2;
+  const cy = slot.y + slot.height / 2;
+  return {
+    x: cx - width / 2,
+    y: cy - height / 2,
+    width,
+    height,
+  };
+}
+
 // iPhone 畫布上限為 16,777,216 像素，A3 用 250 dpi（300 dpi 會超過）。
 export const POSTER_SIZES = [
   { id: "a3-portrait", label: "A3 直式", detail: "250 dpi · 2923 × 4134", width: 2923, height: 4134 },

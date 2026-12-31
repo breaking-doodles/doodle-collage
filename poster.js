@@ -6,8 +6,10 @@ import {
   chooseCardAspect,
   computeCollageLayout,
   computePosterZones,
+  computeSnackSlot,
   getPosterSize,
   getPosterTheme,
+  isSnackEasterEgg,
 } from "./layout.js";
 
 const HEADING_FONT = '"Sarasa Mono TC", "Microsoft JhengHei", sans-serif';
@@ -21,6 +23,7 @@ const ASSET_FILES = {
   clipdrop: "mascots/clipdrop-sticker.svg",
   starburst: "shapes/starburst.svg",
 };
+const SNACK_BAG_FILE = "mascots/snack-bag.svg";
 
 const imageCache = new Map();
 
@@ -258,9 +261,14 @@ export async function drawPoster(
   const theme = getPosterTheme(themeId);
   const cleanTitle = title.trim();
   const cleanSubtitle = subtitle.trim();
+  // 零食包只在觸發彩蛋時載入；載入失敗就回傳 null，後面照常畫星芒。
+  const snackPromise = isSnackEasterEgg(cleanTitle)
+    ? loadImage(`${assetsBase}${SNACK_BAG_FILE}`).catch(() => null)
+    : null;
 
-  const [assets] = await Promise.all([
+  const [assets, snackBag] = await Promise.all([
     loadBrandAssets(assetsBase),
+    snackPromise,
     ensureFonts(cleanTitle, cleanSubtitle, doodles.length > 0),
   ]);
   if (!isCurrent()) return null;
@@ -286,8 +294,15 @@ export async function drawPoster(
   const { bezier, clipdrop, topStarburst, bottomStarburst } = zones.decorations;
 
   ctx.drawImage(assets.bezier, bezier.x, bezier.y, bezier.width, bezier.height);
-  ctx.drawImage(assets.starburst, topStarburst.x, topStarburst.y, topStarburst.width, topStarburst.height);
-  ctx.drawImage(assets.starburst, bottomStarburst.x, bottomStarburst.y, bottomStarburst.width, bottomStarburst.height);
+  if (snackBag) {
+    const topSnack = computeSnackSlot(topStarburst);
+    const bottomSnack = computeSnackSlot(bottomStarburst);
+    ctx.drawImage(snackBag, topSnack.x, topSnack.y, topSnack.width, topSnack.height);
+    ctx.drawImage(snackBag, bottomSnack.x, bottomSnack.y, bottomSnack.width, bottomSnack.height);
+  } else {
+    ctx.drawImage(assets.starburst, topStarburst.x, topStarburst.y, topStarburst.width, topStarburst.height);
+    ctx.drawImage(assets.starburst, bottomStarburst.x, bottomStarburst.y, bottomStarburst.width, bottomStarburst.height);
+  }
   ctx.drawImage(assets.clipdrop, clipdrop.x, clipdrop.y, clipdrop.width, clipdrop.height);
 
   drawHeader(ctx, zones.header, {
