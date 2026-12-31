@@ -5,9 +5,10 @@
 
 export const DEFAULT_TITLE = "一群塗鴉正在接管展場";
 
+// iPhone 畫布上限為 16,777,216 像素，A3 用 250 dpi（300 dpi 會超過）。
 export const POSTER_SIZES = [
-  { id: "a3-portrait", label: "A3 直式", detail: "300 dpi · 3508 × 4961", width: 3508, height: 4961 },
-  { id: "a3-landscape", label: "A3 橫式", detail: "300 dpi · 4961 × 3508", width: 4961, height: 3508 },
+  { id: "a3-portrait", label: "A3 直式", detail: "250 dpi · 2923 × 4134", width: 2923, height: 4134 },
+  { id: "a3-landscape", label: "A3 橫式", detail: "250 dpi · 4134 × 2923", width: 4134, height: 2923 },
   { id: "social", label: "社群直式", detail: "1080 × 1350", width: 1080, height: 1350 },
   { id: "display", label: "大螢幕", detail: "3840 × 2160", width: 3840, height: 2160 },
 ];
