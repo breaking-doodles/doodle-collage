@@ -1,3 +1,4 @@
+// 直接檢查 layout.js 算出的裁切範圍和貼紙座標，不用開瀏覽器執行 poster.js。
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -14,6 +15,7 @@ import {
   shuffleIndices,
 } from "../layout.js";
 
+// 兩個區塊只碰到邊線時，仍算沒有重疊。
 function rectsOverlap(a, b) {
   return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 }
@@ -131,6 +133,7 @@ test("1、7、100、1000 張在四種尺寸都全部放進拼貼區、最後一�
       const lastItems = layout.items.filter((item) => item.row === lastRow);
       const avgX = lastItems.reduce((sum, item) => sum + item.cx, 0) / lastItems.length;
       const gridCenterX = grid.x + grid.width / 2;
+      // 這裡用卡片寬度的 1.1 倍估算欄距，再取 4% 當作置中誤差的容許值。
       const maxJitterX = layout.cardWidth * 1.1 * 0.04;
       assert.ok(
         Math.abs(avgX - gridCenterX) <= maxJitterX + 1,

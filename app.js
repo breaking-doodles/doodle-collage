@@ -1,4 +1,5 @@
 /** 塗鴉大拼貼的畫面操作：選檔、串流解壓、去透明邊與縮圖、預覽與原尺寸 PNG 下載。 */
+// app.js 串接 index.html 的操作介面、unzip.js 的讀檔流程，以及 layout.js 和 poster.js 的排版與繪圖。
 import {
   DEFAULT_TITLE,
   POSTER_SIZES,
@@ -52,6 +53,7 @@ let sizeId = POSTER_SIZES[0].id;
 let themeId = "mist";
 let seed = 1;
 let subtitleEdited = false;
+// 取消時會換掉批次編號。即使舊圖片稍後才解碼完成，也能認出它屬於上一批。
 let loadToken = 0;
 let loadController = null;
 let isLoading = false;
@@ -59,6 +61,7 @@ let isExporting = false;
 const BUSY_MESSAGE = "正在產生海報，完成後再選檔。";
 let renderTurn = 0;
 
+// 關閉後就不能再畫這批縮圖。匯出期間要等繪圖完成才能換檔。
 function releaseDoodles(list) {
   for (const item of list) {
     if (item && item.bitmap && typeof item.bitmap.close === "function") {
@@ -184,6 +187,7 @@ async function decodeAndTrim(blob, maxEdge, scratchCanvas, scratchCtx, tileCanva
     const bounds = findOpaqueBounds(imageData.data, scanW, scanH);
     if (!bounds) return { status: "blank" };
 
+    // 邊界是用縮小的掃描圖量的，裁切時要換回原圖座標。
     const srcX = Math.max(0, Math.floor(bounds.x / scanScale));
     const srcY = Math.max(0, Math.floor(bounds.y / scanScale));
     const cropW = Math.min(source.width - srcX, Math.max(1, Math.ceil(bounds.width / scanScale)));
@@ -211,6 +215,7 @@ async function decodeAndTrim(blob, maxEdge, scratchCanvas, scratchCtx, tileCanva
   }
 }
 
+// 暫停讀圖，讓瀏覽器有機會更新進度或處理取消按鈕。
 function yieldFrame() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -226,6 +231,7 @@ function cancelActiveLoad() {
   updateControls();
 }
 
+// 混選時只讀第一個 ZIP。整批都沒有 ZIP 時，才逐張處理選到的 PNG。
 async function loadFromFiles(fileList) {
   const files = Array.from(fileList || []);
   if (files.length === 0) return;
@@ -346,6 +352,7 @@ async function loadFromFiles(fileList) {
 
       if (blob) {
         const result = await decodeAndTrim(blob, maxEdge, scratchCanvas, scratchCtx, tileCanvas, tileCtx);
+        // 解碼期間可能已取消。剛產生的縮圖還沒放進 loaded，要另外釋放。
         if (token !== loadToken || controller.signal.aborted) {
           if (result.status === "ok") result.doodle.bitmap.close();
           releaseDoodles(loaded);
@@ -487,6 +494,7 @@ async function exportFullPng() {
     link.href = url;
     link.download = filename;
     link.click();
+    // 先讓瀏覽器開始下載，稍後再釋放這個暫時網址。
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   } catch {
     errorEl.textContent = "產生原尺寸 PNG 失敗，可能是裝置記憶體不足，請改選小一點的尺寸再試。";
@@ -549,6 +557,7 @@ function buildChoiceButtons() {
 }
 
 function bindDropTarget(target) {
+  // 拖過子元素也會觸發進出事件。等計數歸零才收起提示，避免閃爍。
   let depth = 0;
   target.addEventListener("dragenter", (event) => {
     event.preventDefault();
@@ -598,6 +607,7 @@ cancelBtn.addEventListener("click", () => {
 titleInput.addEventListener("input", renderPreview);
 
 subtitleInput.addEventListener("input", () => {
+  // 手動清空也算編輯，之後換檔要保留空白。
   subtitleEdited = true;
   renderPreview();
 });

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 這頁提供匯入、海報設定和策展牆。styles/tool.css 負責版面，app.js 處理操作與預覽。 -->
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
@@ -45,6 +46,7 @@
     <main id="main-content" class="workspace">
       <form id="poster-form" class="kit-panel controls" novalidate>
         <div class="dropzone" id="dropzone">
+          <!-- 設定區和空牆的選檔按鈕共用這個欄位。 -->
           <input
             id="file-input"
             class="sr-only"
@@ -68,6 +70,7 @@
         </div>
 
         <h2 class="kit-section">02　海報設定</h2>
+        <!-- app.js 會依 layout.js 的尺寸和底色清單，在下方兩個群組建立按鈕。 -->
         <fieldset class="control-group">
           <legend class="kit-label">海報尺寸</legend>
           <div class="choice-grid size-choices" id="size-choices"></div>
@@ -104,6 +107,7 @@
             <progress id="progress-bar" aria-labelledby="progress-text" max="1" value="0"></progress>
           </div>
 
+          <!-- 錯誤圖示要緊接在錯誤文字前面。樣式會看下一個元素有沒有文字，決定是否顯示圖示。 -->
           <svg class="error-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/><path d="M12 6v8m0 2v2"/>
           </svg>
@@ -182,6 +186,7 @@
                 </svg>
                 <span>重新排列</span>
               </button>
+              <!-- 下載按鈕在表單外，靠 form 屬性連回設定表單，交給 app.js 處理送出。 -->
               <button type="submit" form="poster-form" id="download" class="kit-button is-primary" disabled>
                 <svg class="icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 4v12"/>

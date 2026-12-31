@@ -1,3 +1,4 @@
+// 掃描 index.html、樣式和根目錄的 JavaScript，檢查本機資源和分享預覽圖。
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -7,6 +8,7 @@ const read = (name) => readFileSync(url(name), "utf8");
 const html = read("index.html");
 
 test("頁面引用的檔案都存在，沒有外部資源", () => {
+  // 這裡直接比對原始文字，連註解裡看起來像檔案引用的內容也會比對。
   for (const [, ref] of html.matchAll(/\b(?:href|src)="([^"#][^"]*)"/g)) {
     if (ref.startsWith("/doodle-portal/")) continue;
     assert.doesNotMatch(ref, /^(?:https?:)?\/\//);
@@ -28,6 +30,7 @@ test("分享標籤和 1200 × 630 預覽圖都在", () => {
   assert.ok(html.includes('property="og:title" content="亂入中塗鴉大拼貼"'));
   const png = readFileSync(url("assets/share.png"));
   assert.equal(png.toString("ascii", 1, 4), "PNG");
+  // 從檔案開頭往後數 16 和 20 個位元組，分別讀取 PNG 的寬和高。
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
 });

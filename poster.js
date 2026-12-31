@@ -1,5 +1,6 @@
 /**
  * 海報繪製（預覽與原尺寸 PNG 共用同一套座標與版面）。
+ * app.js 傳入縮圖和設定，這裡用 layout.js 算出每個元素的位置。
  */
 import {
   chooseCardAspect,
@@ -23,6 +24,7 @@ const ASSET_FILES = {
 
 const imageCache = new Map();
 
+// 快取載入中的 Promise，連續重畫時可以共用。失敗就移除，下次才能重試。
 function loadImage(src) {
   if (!imageCache.has(src)) {
     imageCache.set(
@@ -59,6 +61,7 @@ async function ensureFonts(title, subtitle, hasDoodles) {
   ]);
 }
 
+// 試到文字放得下或達到最小字級為止。畫布會保留最後試出的字型設定。
 function fitFontSize(ctx, text, { weight, family, maxSize, minSize, maxWidth }) {
   let size = maxSize;
   ctx.font = `${weight} ${size}px ${family}`;
@@ -70,6 +73,7 @@ function fitFontSize(ctx, text, { weight, family, maxSize, minSize, maxWidth }) 
 }
 
 function drawCenteredText(ctx, text, x, centerY, maxWidth) {
+  // 畫字用的是基線座標。用「國」量出基線上下的高度差，把文字移到垂直中央。
   const box = ctx.measureText("國");
   const baselineOffset = (box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2;
   ctx.fillText(text, x, centerY + baselineOffset, maxWidth);
@@ -84,6 +88,7 @@ function drawSticker(ctx, item, doodle, theme, fastShadow) {
   const shadowOffY = Math.min(14, Math.max(2, minCard * 0.024));
 
   ctx.save();
+  // 先把原點移到貼紙中心，再繞中心旋轉。最後還原畫布，下一張才不會跟著轉。
   ctx.translate(item.cx, item.cy);
   ctx.rotate(item.angle);
 
@@ -233,6 +238,7 @@ function drawFooter(ctx, footer, theme) {
 /**
  * 繪製海報到指定 canvas。
  * scale < 1 時用來畫預覽，scale = 1 時畫原尺寸輸出，兩者共用同一套邏輯座標。
+ * 等素材時若預覽已過期，會回傳 null。成功時回傳原尺寸寬高和張數。
  */
 export async function drawPoster(
   canvas,
