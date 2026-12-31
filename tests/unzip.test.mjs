@@ -1,3 +1,4 @@
+// 在記憶體裡組出 ZIP，測試 unzip.js 能否讀取目錄、取出單張資料並攔下異常檔案。
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { deflateRawSync } from "node:zlib";
@@ -33,6 +34,7 @@ function buildTestZip(entries, { forceZip64 = false, comment = "" } = {}) {
     const method = item.method ?? 0;
     const payload = method === 8 ? new Uint8Array(deflateRawSync(rawData)) : rawData;
     const flags = item.flags ?? 0;
+    // 讓標頭填的大小可以和實際內容不同，才能測試解壓時會不會再次檢查上限。
     const reportedUncompressed = item.reportedUncompressed ?? rawData.byteLength;
     const reportedCompressed = item.reportedCompressed ?? payload.byteLength;
 
@@ -75,6 +77,7 @@ function buildTestZip(entries, { forceZip64 = false, comment = "" } = {}) {
     new Uint8Array(cd, 46).set(nameBytes);
     new Uint8Array(cd, 46 + nameBytes.byteLength).set(extraBytes);
 
+    // 每個檔頭後面緊接檔案內容。目錄項目先另外收著，等所有檔案寫完再放到尾端。
     chunks.push(new Uint8Array(lh), payload);
     cdEntries.push(new Uint8Array(cd));
     offset += lh.byteLength + payload.byteLength;
@@ -133,6 +136,7 @@ test("isSkippableZipPath 略過資料夾、__MACOSX、AppleDouble 與非 PNG", (
 });
 
 test("讀取 stored ZIP 並略過非 PNG 與系統隱藏檔", async () => {
+  // 這裡只比對取出的位元組。圖片能否解碼由 app.js 處理，所以不用準備完整的 PNG。
   const pngA = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3, 4]);
   const pngB = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 9, 8, 7, 6]);
   const zip = buildTestZip(
@@ -206,6 +210,7 @@ test("讀取 ZIP64 格式（包含超過 4 GiB 位移的切片檔案）", async 
   cdv.setUint16(30, 12, true);
   cdv.setUint32(42, 0xffffffff, true);
   new Uint8Array(cd, 46).set(nameBytes);
+  // 這筆只有檔案位置超過 32 位元，ZIP64 額外欄位只放位置，省略兩個大小欄位。
   const extraStart = 46 + nameBytes.byteLength;
   cdv.setUint16(extraStart, 0x0001, true);
   cdv.setUint16(extraStart + 2, 8, true);
@@ -244,6 +249,7 @@ test("讀取 ZIP64 格式（包含超過 4 GiB 位移的切片檔案）", async 
     { start: cdOffset, bytes: tailBlock },
   ];
 
+  // 只為每次要求的範圍配置記憶體。兩段資料以外的位置補零，省下前面 4 GiB 的空間。
   const sparseFile = {
     size: totalSize,
     slice(start, end) {

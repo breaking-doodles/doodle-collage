@@ -1,10 +1,12 @@
 /**
  * 串流讀取 ZIP（支援 stored、deflate、ZIP64），只透過 File.slice 讀檔尾目錄與單張圖片，
  * 避免一次把數千張塗鴉的大 ZIP 整個載進記憶體。
+ * app.js 先讀目錄，再逐張取出圖片。tests/unzip.test.mjs 會模擬不同的 ZIP 格式。
  */
 
 export const MAX_ENTRY_BYTES = 20 * 1024 * 1024;
 
+// ZIP 用這些 4 位元組的標記辨認各種紀錄。讀取多位元組數字時，true 表示低位元組在前。
 const SIG_LOCAL = 0x04034b50;
 const SIG_CENTRAL = 0x02014b50;
 const SIG_EOCD = 0x06054b50;
@@ -12,6 +14,7 @@ const SIG_ZIP64_EOCD = 0x06064b50;
 const SIG_ZIP64_LOCATOR = 0x07064b50;
 const MAX_U16 = 0xffff;
 const MAX_U32 = 0xffffffff;
+// 中央目錄會一次讀進記憶體，所以另設 128 MiB 上限，和單張圖片的限制分開。
 const MAX_CD_BYTES = 128 * 1024 * 1024;
 
 const utf8 = new TextDecoder("utf-8");
@@ -39,6 +42,7 @@ async function readSlice(file, start, end) {
   return new Uint8Array(buf);
 }
 
+// 回傳目錄結尾紀錄在檔尾切片裡的位置。找不到就回傳 -1。
 function findEocdOffset(tail) {
   const view = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
   for (let pos = tail.byteLength - 22; pos >= 0; pos -= 1) {
@@ -50,6 +54,7 @@ function findEocdOffset(tail) {
   return -1;
 }
 
+// 直接把 ZIP64 的大小和檔案位置填回傳入的 sizes 物件。
 function parseZip64Extra(extraBytes, sizes) {
   const view = new DataView(extraBytes.buffer, extraBytes.byteOffset, extraBytes.byteLength);
   let p = 0;
@@ -85,6 +90,7 @@ export async function readZipDirectory(file, maxEntryBytes = MAX_ENTRY_BYTES) {
     throw new ZipError("這不是有效的 ZIP 檔案，或檔案已損壞。", "corrupt");
   }
 
+  // 目錄結尾紀錄固定占 22 個位元組，後面最多再接 65,535 個位元組的註解。
   const tailSize = Math.min(file.size, 65557);
   const tailStart = file.size - tailSize;
   const tail = await readSlice(file, tailStart, file.size);
@@ -104,6 +110,7 @@ export async function readZipDirectory(file, maxEntryBytes = MAX_ENTRY_BYTES) {
   let cdSize = eocdView.getUint32(12, true);
   let cdOffset = eocdView.getUint32(16, true);
 
+  // 一般欄位填滿時，往前找 20 個位元組的定位紀錄，再依它指的位置讀 ZIP64 資料。
   if (totalEntries === MAX_U16 || cdSize === MAX_U32 || cdOffset === MAX_U32) {
     const eocdFileOffset = tailStart + eocdPos;
     if (eocdFileOffset < 20) {
@@ -171,6 +178,7 @@ export async function readZipDirectory(file, maxEntryBytes = MAX_ENTRY_BYTES) {
     if (extraLen > 0) {
       parseZip64Extra(cdBytes.subarray(cursor + 46 + nameLen, cursor + 46 + nameLen + extraLen), sizes);
     }
+    // 先移到下一筆再篩選。就算略過這個檔案，核對目錄總筆數時也要算進去。
     cursor = nextCursor;
     parsed += 1;
 
@@ -213,6 +221,7 @@ export async function readZipDirectory(file, maxEntryBytes = MAX_ENTRY_BYTES) {
   return { entries, totalEntries, skippedOversize, skippedUnsupported };
 }
 
+// ZIP 的方法 8 使用原始 DEFLATE 串流。逐段讀取才能在取消或超過上限時提早停止。
 async function inflateRawWithLimit(blob, maxBytes, signal) {
   if (typeof DecompressionStream === "undefined") {
     throw new ZipError("瀏覽器不支援解壓縮此 ZIP 格式，請先解壓縮後再選取 PNG。", "unsupported");
@@ -266,6 +275,7 @@ export async function extractZipEntry(file, entry, maxBytes = MAX_ENTRY_BYTES, s
     throw new ZipError("單筆檔案標頭簽章不符。", "corrupt");
   }
 
+  // 目錄指向單筆檔頭。要跳過固定的 30 個位元組、檔名和額外欄位，才是圖片資料。
   const localNameLen = view.getUint16(26, true);
   const localExtraLen = view.getUint16(28, true);
   const dataStart = entry.localOffset + 30 + localNameLen + localExtraLen;

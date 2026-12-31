@@ -1,3 +1,8 @@
+/* index.html 的拼貼工具版面，搭配 kit.css 的共用元件和 app.js 切換的狀態。 */
+/* 目錄（依出現順序） */
+/* 1 無障礙操作　2 工作區　3 匯入與設定　4 策展牆訊息　5 空牆 */
+/* 6 海報預覽　7 統計與操作　8 拖曳提示　9 螢幕與容器寬度　10 列印 */
+/* 1 無障礙操作：跳轉連結平常放在畫面外，鍵盤移到時才顯示。 */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -13,6 +18,7 @@
 }
 .skip-link:focus { left: 16px; }
 
+/* 選檔欄位只在視覺上隱藏，螢幕報讀器仍能讀到。 */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -27,6 +33,7 @@
 
 .icon { flex: 0 0 auto; display: block; }
 
+/* 2 工作區：先用視窗高度，支援 dvh 的瀏覽器會跟著網址列收合調整高度。 */
 .page-shell {
   display: flex;
   flex-direction: column;
@@ -40,10 +47,12 @@
   margin: auto;
   padding: 24px 3.5vw;
   display: grid;
+  /* 左欄限制在 320 到 400px，右欄允許縮到比內容窄。 */
   grid-template-columns: clamp(320px, 27vw, 400px) minmax(0, 1fr);
   gap: 2vw;
 }
 
+/* 3 匯入與設定：拖放區、尺寸、底色和文字欄位。 */
 .controls {
   display: grid;
   align-content: start;
@@ -139,6 +148,7 @@
   min-width: 0;
 }
 
+/* 4 策展牆訊息：進度、錯誤和讀取結果。 */
 .wall {
   position: relative;
   min-width: 0;
@@ -156,6 +166,7 @@
   gap: 10px;
 }
 
+/* 沒有進度或訊息時收起整區，避免空容器在牆上多占一段間距。 */
 .wall-feedback:not(:has(.progress-box:not([hidden]), .wall-error:not(:empty), .wall-status:not(:empty))) {
   display: none;
 }
@@ -203,6 +214,7 @@
   display: none;
 }
 
+/* 圖示和錯誤文字疊在同一格，文字左側留 44px 給圖示。 */
 .error-icon { display: none; }
 .error-icon:has(+ .wall-error:not(:empty)) {
   display: block;
@@ -242,6 +254,7 @@
   border: 0;
 }
 
+/* 5 空牆：負邊距抵銷牆面的 20px 內距，讓紙片貼齊邊角。上方有訊息就保留上緣空間。 */
 .empty-wall {
   position: relative;
   flex: 1;
@@ -273,6 +286,7 @@
 .papers-start .ink { stroke: var(--pink); }
 .papers-end .ink { stroke: var(--teal-ink); }
 
+/* 1cqw 是容器寬度的 1%。這裡依空牆寬度調整留白和標題大小。 */
 .empty-prompt {
   padding-block: 19cqw;
   gap: 18px;
@@ -287,6 +301,7 @@
 .empty-meta-strip { display: grid; gap: 4px; font-size: 14px; }
 .empty-spec-line { font-weight: 700; }
 
+/* 6 海報預覽：右側留給操作欄，畫布用剩下的寬度。 */
 .poster-wall {
   position: relative;
   z-index: 1;
@@ -324,6 +339,7 @@
   max-height: clamp(240px, 100dvh - 360px, 540px);
 }
 
+/* 7 統計與操作：張數的字級跟著統計區寬度變化，最大為 84px。 */
 .wall-rail {
   display: grid;
   gap: 18px;
@@ -402,6 +418,7 @@
   text-align: center;
 }
 
+/* 8 拖曳提示：遮罩不接收滑鼠事件，讓底下的牆面繼續處理拖放。 */
 /* 拖曳檔案進牆面時的全牆提示遮罩 */
 .drag-overlay {
   position: absolute;
@@ -434,6 +451,7 @@
   box-shadow: 5px 5px 0 var(--charcoal);
 }
 
+/* 9 螢幕與容器寬度：先調整牆內排列，再調整整頁欄數。 */
 /* 中寬度螢幕：海報與動作欄改上下排列，讓海報寬度不被擠窄 */
 @media (max-width: 1160px) {
   .poster-wall {
@@ -475,6 +493,7 @@
   }
 }
 
+/* 這裡看的是容器寬度。即使螢幕很寬，空牆變窄時也會調整紙片和提示。 */
 @container (max-width: 740px) {
   .empty-prompt { padding-block: min(36cqw, 190px); gap: 14px; }
   .empty-wall::before { display: none; }
@@ -497,6 +516,7 @@
   .controls .kit-input { font-size: 16px; }
 }
 
+/* 10 列印：只顯示預覽畫布。要取得原尺寸圖片，請用頁面上的下載按鈕。 */
 @media print {
   .kit-header, .kit-footer, .controls, .wall-rail, .wall-feedback,
   .empty-wall, .drag-overlay { display: none; }

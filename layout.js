@@ -1,6 +1,7 @@
 /**
  * 海報尺寸、底色、透明邊偵測、決定性亂數與拼貼排版純函式。
  * 不依賴 DOM，方便用 node:test 直接驗證各種張數與尺寸。
+ * app.js 用這裡的設定處理匯入和預覽，poster.js 依算出的座標畫海報。
  */
 
 export const DEFAULT_TITLE = "一群塗鴉正在接管展場";
@@ -71,6 +72,7 @@ export function createRng(seed) {
     state = (state + 0x6d2b79f5) >>> 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    // 32 位元無號整數除以 2 的 32 次方，結果會落在 0 到 1 之間，包含 0、不含 1。
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
@@ -82,6 +84,7 @@ export function nextSeed(current) {
   return candidate === base ? ((base + 1) >>> 0) || 1 : candidate || 1;
 }
 
+// 只打亂圖片的索引，原本的縮圖陣列維持原順序。
 export function shuffleIndices(count, rng) {
   const order = Array.from({ length: count }, (_, i) => i);
   for (let i = count - 1; i > 0; i -= 1) {
@@ -110,6 +113,7 @@ export function findOpaqueBounds(rgba, width, height, alphaThreshold = 4) {
   for (let y = 0; y < height; y += 1) {
     const rowOffset = y * width * 4;
     for (let x = 0; x < width; x += 1) {
+      // 每個像素依序存紅、綠、藍和透明度。只看第 4 個值，忽略幾乎透明的雜點。
       if (rgba[rowOffset + x * 4 + 3] >= alphaThreshold) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
@@ -252,6 +256,7 @@ export function computeCollageLayout({ count, area, seed = 1, cardAspect = 1.2 }
     const stepFactorX = cardAspect * (1 + gapRatio);
     const stepFactorY = 1 + gapRatio;
 
+    // 整排只在外緣預留旋轉空間。左右都可能偏移，所以偏移量要算兩次。
     const spanW = cols * cardAspect + (cols - 1) * cardAspect * gapRatio + extraW + 2 * jitterRatio * stepFactorX;
     const spanH = rows + (rows - 1) * gapRatio + extraH + 2 * jitterRatio * stepFactorY;
 
@@ -282,6 +287,7 @@ export function computeCollageLayout({ count, area, seed = 1, cardAspect = 1.2 }
   const originX = area.x + (area.width - gridWidth) / 2;
   const originY = area.y + (area.height - gridHeight) / 2;
 
+  // 洗牌、偏移和旋轉共用同一串亂數。改變取用順序，同一個種子也會排出不同結果。
   const rng = createRng(seed);
   const order = shuffleIndices(count, rng);
   const items = new Array(count);
@@ -290,6 +296,7 @@ export function computeCollageLayout({ count, area, seed = 1, cardAspect = 1.2 }
     const row = Math.floor(i / cols);
     const col = i % cols;
     const rowCount = row === rows - 1 ? count - row * cols : cols;
+    // 這列少了幾格，就把空出的寬度平分到左右兩側。
     const rowOffsetX = ((cols - rowCount) * stepX) / 2;
 
     const dx = (rng() * 2 - 1) * jitterRatio * stepX;
