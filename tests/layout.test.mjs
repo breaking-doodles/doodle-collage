@@ -8,9 +8,11 @@ import {
   computeCollageLayout,
   computePosterZones,
   computePreviewSize,
+  computeSnackSlot,
   createRng,
   findOpaqueBounds,
   getStickerCorners,
+  isSnackEasterEgg,
   nextSeed,
   shuffleIndices,
 } from "../layout.js";
@@ -168,4 +170,60 @@ test("相同種子排版完全相同，不同種子排版不同", () => {
 
 test("每種海報尺寸都不超過 iPhone 畫布上限", () => {
   for (const { label, width, height } of POSTER_SIZES) assert.ok(width * height <= 16_777_216, label);
+});
+
+test("乖乖彩蛋只在標題去掉頭尾空白後剛好是「乖乖」時觸發", () => {
+  assert.equal(isSnackEasterEgg("乖乖"), true);
+  assert.equal(isSnackEasterEgg("  乖乖  "), true);
+  assert.equal(isSnackEasterEgg("\t\u3000乖乖\n"), true);
+
+  assert.equal(isSnackEasterEgg(""), false);
+  assert.equal(isSnackEasterEgg("   "), false);
+  assert.equal(isSnackEasterEgg("一群塗鴉正在接管展場"), false);
+  assert.equal(isSnackEasterEgg("乖乖塗鴉"), false);
+  assert.equal(isSnackEasterEgg("乖 乖"), false);
+  assert.equal(isSnackEasterEgg(null), false);
+  assert.equal(isSnackEasterEgg(undefined), false);
+});
+
+test("四種海報尺寸的零食包都保持比例、置中於星芒位置，且不超界或蓋到其他元素", () => {
+  const snackAspect = 168 / 208;
+
+  for (const size of POSTER_SIZES) {
+    const zones = computePosterZones(size.width, size.height);
+    const { bezier, clipdrop, topStarburst, bottomStarburst } = zones.decorations;
+    const topSnack = computeSnackSlot(topStarburst);
+    const bottomSnack = computeSnackSlot(bottomStarburst);
+
+    for (const [name, star, snack] of [
+      ["topSnack", topStarburst, topSnack],
+      ["bottomSnack", bottomStarburst, bottomSnack],
+    ]) {
+      // 保持 168×208 原始比例，並比原本星芒略大。
+      assert.ok(Math.abs(snack.width / snack.height - snackAspect) < 1e-9, `${size.id} ${name} 比例跑掉`);
+      assert.ok(snack.height > star.height, `${size.id} ${name} 應比原本星芒大一些`);
+
+      // 中心點對齊原本星芒中心。
+      const starCx = star.x + star.width / 2;
+      const starCy = star.y + star.height / 2;
+      const snackCx = snack.x + snack.width / 2;
+      const snackCy = snack.y + snack.height / 2;
+      assert.ok(Math.abs(snackCx - starCx) < 1e-9, `${size.id} ${name} 水平未置中`);
+      assert.ok(Math.abs(snackCy - starCy) < 1e-9, `${size.id} ${name} 垂直未置中`);
+
+      // 不超出海報邊界。
+      assert.ok(snack.x >= 0 && snack.y >= 0, `${size.id} ${name} 超出左上邊界`);
+      assert.ok(snack.x + snack.width <= size.width, `${size.id} ${name} 超出右邊界`);
+      assert.ok(snack.y + snack.height <= size.height, `${size.id} ${name} 超出下邊界`);
+
+      // 不蓋到拼貼區、文字區與兩隻吉祥物。
+      assert.equal(rectsOverlap(snack, zones.grid), false, `${size.id} ${name} 蓋到拼貼區`);
+      assert.equal(rectsOverlap(snack, zones.header), false, `${size.id} ${name} 蓋到標題區`);
+      assert.equal(rectsOverlap(snack, zones.footer), false, `${size.id} ${name} 蓋到頁尾文字`);
+      assert.equal(rectsOverlap(snack, bezier), false, `${size.id} ${name} 蓋到 bezier`);
+      assert.equal(rectsOverlap(snack, clipdrop), false, `${size.id} ${name} 蓋到 clipdrop`);
+    }
+
+    assert.equal(rectsOverlap(topSnack, bottomSnack), false, `${size.id} 兩個零食包重疊`);
+  }
 });
