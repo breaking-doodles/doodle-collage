@@ -87,7 +87,7 @@ function updateControls() {
 function updateSpecText() {
   const size = getPosterSize(sizeId);
   const theme = getPosterTheme(themeId);
-  const dpiNote = size.detail.includes("300 dpi") ? "（300 dpi）" : "";
+  const dpiNote = size.detail.includes("250 dpi") ? "（250 dpi）" : "";
   emptySpecEl.textContent = `${size.label} · ${size.width} × ${size.height} · ${theme.label}底`;
   previewSizeLabelEl.textContent = `${size.label} · ${theme.label}底`;
   previewMeta.textContent = `下載輸出 ${size.width} × ${size.height} px 原尺寸 PNG${dpiNote}，預覽為縮小版。`;

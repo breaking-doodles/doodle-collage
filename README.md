@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="A3 300 dpi" src="https://img.shields.io/badge/Poster-A3_300_dpi-40c2c2?style=flat-square" />
+  <img alt="A3 250 dpi" src="https://img.shields.io/badge/Poster-A3_250_dpi-40c2c2?style=flat-square" />
   <img alt="Vanilla JS" src="https://img.shields.io/badge/Frontend-ES_Modules-40c2c2?style=flat-square&logo=javascript&logoColor=white" />
   <img alt="No build" src="https://img.shields.io/badge/Build-not_needed-e35097?style=flat-square" />
   <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub_Pages-auto_deploy-2088FF?style=flat-square&logo=githubactions&logoColor=white" />
@@ -41,7 +41,7 @@
 | 📦 | **讀取 ZIP** | 直接用塗鴉牆後台的整場下載，也能選多張 PNG；拖到青色策展牆即可匯入，手機可在頁面上方直接選檔 |
 | 🧩 | **自動排版** | 依張數算欄列，每張都放進去，不裁切 |
 | 🔀 | **重新排列** | 換一種順序和角度 |
-| 📐 | **四種尺寸** | A3 直式、A3 橫式（300 dpi）、社群直式 1080 × 1350、大螢幕 3840 × 2160，附紙張比例圖示 |
+| 📐 | **四種尺寸** | A3 直式、A3 橫式（250 dpi，iPhone 也能下載）、社群直式 1080 × 1350、大螢幕 3840 × 2160，附紙張比例圖示 |
 | 🎨 | **三種底色** | 霧白、青、炭灰 |
 | ✏️ | **改標題** | 副標會自動填入張數，改過後就不再自動更新 |
 

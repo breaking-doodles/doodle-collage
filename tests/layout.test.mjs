@@ -58,9 +58,9 @@ test("縮圖邊長與預覽尺寸計算合理", () => {
   assert.equal(chooseStoredMaxEdge(1000), 220);
   assert.equal(chooseStoredMaxEdge(2500), 160);
 
-  const preview = computePreviewSize(3508, 4961, 1200);
+  const preview = computePreviewSize(2923, 4134, 1200);
   assert.equal(Math.max(preview.width, preview.height), 1200);
-  assert.ok(Math.abs(preview.width / preview.height - 3508 / 4961) < 0.01);
+  assert.ok(Math.abs(preview.width / preview.height - 2923 / 4134) < 0.01);
 
   assert.equal(chooseCardAspect([]), 1.2);
   assert.equal(chooseCardAspect([3, 3, 3]), 1.35);
@@ -155,10 +155,14 @@ test("1、7、100、1000 張在四種尺寸都全部放進拼貼區、最後一�
 });
 
 test("相同種子排版完全相同，不同種子排版不同", () => {
-  const { grid } = computePosterZones(3508, 4961);
+  const { grid } = computePosterZones(2923, 4134);
   const a = computeCollageLayout({ count: 25, area: grid, seed: 99 });
   const b = computeCollageLayout({ count: 25, area: grid, seed: 99 });
   const c = computeCollageLayout({ count: 25, area: grid, seed: nextSeed(99) });
   assert.deepEqual(a, b);
   assert.notDeepEqual(a.items, c.items);
+});
+
+test("每種海報尺寸都不超過 iPhone 畫布上限", () => {
+  for (const { label, width, height } of POSTER_SIZES) assert.ok(width * height <= 16_777_216, label);
 });
